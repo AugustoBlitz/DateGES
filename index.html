@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DateES – Restaurantes da Grande Vitória</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral-dark: #4A1B0C;
+      --coral-mid: #993C1D;
+      --coral: #D85A30;
+      --coral-light: #FAECE7;
+      --coral-lighter: #F5C4B3;
+      --green-light: #EAF3DE;
+      --green-mid: #3B6D11;
+      --red-light: #FCEBEB;
+      --red-mid: #A32D2D;
+      --gray-bg: #F7F6F3;
+      --gray-border: rgba(0,0,0,0.1);
+      --gray-border-hover: rgba(0,0,0,0.2);
+      --text-primary: #1a1a1a;
+      --text-secondary: #5a5a5a;
+      --text-tertiary: #999;
+      --bg-primary: #ffffff;
+      --bg-secondary: #F7F6F3;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--gray-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    .app-header {
+      background: linear-gradient(135deg, #4A1B0C 0%, #993C1D 55%, #D85A30 100%);
+      padding: 20px 24px 0;
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .header-top h1 { font-size: 26px; font-weight: 600; color: #fff; }
+    .header-top .logo-icon { font-size: 26px; color: #fff; }
+    .header-subtitle { font-size: 13px; opacity: 0.85; color: #fff; margin-bottom: 16px; }
+    .search-bar { display: flex; gap: 8px; margin-bottom: 0; }
+    .search-bar input {
+      flex: 1;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: background 0.15s;
+    }
+    .search-bar input::placeholder { color: rgba(255,255,255,0.7); }
+    .search-bar input:focus { background: rgba(255,255,255,0.28); }
+
+    /* ── FILTROS ── */
+    .filters {
+      background: var(--bg-primary);
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      border-bottom: 0.5px solid var(--gray-border);
+      flex-wrap: wrap;
+    }
+    .filters::-webkit-scrollbar { height: 3px; }
+    .filters::-webkit-scrollbar-thumb { background: var(--coral-lighter); border-radius: 4px; }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 0.5px solid var(--gray-border-hover);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+    .chip i { font-size: 14px; }
+    .chip:hover { background: var(--coral-light); border-color: var(--coral); color: var(--coral-mid); }
+    .chip.active { background: var(--coral); border-color: var(--coral); color: #fff; font-weight: 500; }
+
+    /* ── LAYOUT PRINCIPAL ── */
+    .main { display: flex; flex: 1; min-height: 0; }
+
+    /* ── LISTA ── */
+    .list-col {
+      width: 320px;
+      min-width: 260px;
+      overflow-y: auto;
+      background: var(--bg-primary);
+      border-right: 0.5px solid var(--gray-border);
+      max-height: calc(100vh - 185px);
+    }
+    .list-col::-webkit-scrollbar { width: 4px; }
+    .list-col::-webkit-scrollbar-thumb { background: var(--coral-lighter); border-radius: 4px; }
+
+    .rest-card {
+      padding: 14px 16px;
+      cursor: pointer;
+      border-bottom: 0.5px solid var(--gray-border);
+      transition: background 0.1s;
+      border-left: 3px solid transparent;
+    }
+    .rest-card:hover { background: var(--coral-light); }
+    .rest-card.selected { background: var(--coral-light); border-left-color: var(--coral); }
+    .rest-name { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+    .rest-tipo { font-size: 12px; color: var(--text-tertiary); margin-top: 3px; }
+    .rest-meta { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .stars { color: var(--coral); font-size: 12px; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge.open { background: var(--green-light); color: var(--green-mid); }
+    .badge.closed { background: var(--red-light); color: var(--red-mid); }
+    .badge.price { background: var(--bg-secondary); color: var(--text-secondary); }
+    .no-results {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-tertiary);
+      font-size: 14px;
+    }
+    .no-results i { font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.35; }
+
+    /* ── DETALHE ── */
+    .detail-col {
+      flex: 1;
+      overflow-y: auto;
+      max-height: calc(100vh - 185px);
+      background: var(--bg-primary);
+    }
+    .detail-col::-webkit-scrollbar { width: 4px; }
+    .detail-col::-webkit-scrollbar-thumb { background: var(--coral-lighter); border-radius: 4px; }
+
+    .detail-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-tertiary);
+      gap: 10px;
+      padding: 60px 40px;
+      text-align: center;
+    }
+    .detail-empty i { font-size: 48px; opacity: 0.25; }
+    .detail-empty p { font-size: 15px; }
+
+    .detail-header {
+      padding: 20px 24px 16px;
+      border-bottom: 0.5px solid var(--gray-border);
+      background: var(--bg-primary);
+    }
+    .detail-header h2 { font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; }
+    .detail-addr { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+    .rating-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rating-big { font-size: 22px; font-weight: 600; color: var(--coral); }
+    .rating-count { font-size: 13px; color: var(--text-secondary); }
+
+    /* ── TABS ── */
+    .detail-tabs {
+      display: flex;
+      border-bottom: 0.5px solid var(--gray-border);
+      padding: 0 20px;
+      background: var(--bg-primary);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .tab {
+      padding: 12px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+    .tab i { font-size: 15px; }
+    .tab:hover { color: var(--coral); }
+    .tab.active { border-bottom-color: var(--coral); color: var(--coral); font-weight: 500; }
+
+    /* ── CORPO DO DETALHE ── */
+    .detail-body { padding: 18px 24px 32px; }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .info-item {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+    .info-label {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+    .info-val { font-size: 13px; color: var(--text-primary); font-weight: 500; line-height: 1.5; }
+    .info-val.normal { font-weight: 400; font-size: 13px; line-height: 1.6; }
+
+    .section-label {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 16px 0 8px;
+    }
+
+    /* Cartões */
+    .cards-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .card-flag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--gray-border-hover);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .card-flag i { color: var(--coral); font-size: 15px; }
+
+    /* Reviews */
+    .reviews-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .review-item {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .review-text { font-size: 13px; color: var(--text-primary); line-height: 1.65; font-style: italic; }
+
+    /* Horários */
+    .hours-list { list-style: none; }
+    .hours-list li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--gray-border);
+      gap: 12px;
+    }
+    .hours-list li:last-child { border-bottom: none; }
+    .hours-list li.today { color: var(--coral); font-weight: 600; }
+    .hours-dia { min-width: 90px; font-weight: 500; }
+    .hours-horario { color: var(--text-secondary); text-align: right; }
+    .hours-list li.today .hours-horario { color: var(--coral); }
+
+    /* Cardápio */
+    .menu-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 18px 0 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--coral-light);
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--gray-border);
+      gap: 12px;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item-name { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+    .menu-item-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 1.5; }
+    .menu-price { font-size: 14px; font-weight: 600; color: var(--coral); white-space: nowrap; padding-top: 1px; }
+
+    /* Reserva */
+    .reserve-box {
+      background: var(--coral-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 0.5px solid var(--coral-lighter);
+    }
+    .reserve-box h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--coral-dark);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; color: var(--coral-mid); font-weight: 500; }
+    .form-group input,
+    .form-group select {
+      border: 1px solid rgba(153,60,29,0.25);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--coral); }
+    .form-group-full { margin-bottom: 14px; }
+    .btn-reserve {
+      width: 100%;
+      padding: 12px;
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn-reserve:hover { background: var(--coral-mid); }
+    .btn-reserve:active { transform: scale(0.98); }
+    .confirm-msg {
+      background: var(--green-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 13px;
+      color: var(--green-mid);
+      display: none;
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .confirm-msg i { font-size: 22px; display: block; margin-bottom: 5px; }
+
+    /* ── FOOTER ── */
+    .app-footer {
+      text-align: center;
+      padding: 10px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      background: var(--bg-primary);
+      border-top: 0.5px solid var(--gray-border);
+    }
+
+    /* ── RESPONSIVO ── */
+    @media (max-width: 680px) {
+      .main { flex-direction: column; }
+      .list-col { width: 100%; max-height: 260px; border-right: none; border-bottom: 0.5px solid var(--gray-border); }
+      .detail-col { max-height: none; }
+      .info-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .detail-tabs { overflow-x: auto; }
+      .tab { padding: 10px 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <i class="ti ti-heart logo-icon" aria-hidden="true"></i>
+      <h1>DateES</h1>
+    </div>
+    <p class="header-subtitle">Encontre o restaurante perfeito na Grande Vitória — tudo em um lugar</p>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar por nome ou tipo de culinária..." oninput="filterRests()" aria-label="Buscar restaurante">
+    </div>
+  </header>
+
+  <!-- FILTROS -->
+  <nav class="filters" aria-label="Filtros de categoria">
+    <span class="chip active" onclick="setFilter(this,'todos')"><i class="ti ti-layout-grid" aria-hidden="true"></i> Todos</span>
+    <span class="chip" onclick="setFilter(this,'pizza')"><i class="ti ti-pizza" aria-hidden="true"></i> Pizza</span>
+    <span class="chip" onclick="setFilter(this,'carnes')"><i class="ti ti-beef" aria-hidden="true"></i> Carnes</span>
+    <span class="chip" onclick="setFilter(this,'brasileiro')"><i class="ti ti-star" aria-hidden="true"></i> Brasileiro</span>
+    <span class="chip" onclick="setFilter(this,'bar')"><i class="ti ti-glass" aria-hidden="true"></i> Bar & Drinks</span>
+    <span class="chip" onclick="setFilter(this,'aberto')"><i class="ti ti-clock" aria-hidden="true"></i> Aberto agora</span>
+    <span class="chip" onclick="setFilter(this,'romantico')"><i class="ti ti-candle" aria-hidden="true"></i> Romântico</span>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <section class="list-col" id="listCol" aria-label="Lista de restaurantes"></section>
+    <section class="detail-col" id="detailCol" aria-label="Detalhes do restaurante">
+      <div class="detail-empty">
+        <i class="ti ti-map-pin" aria-hidden="true"></i>
+        <p>Selecione um restaurante para ver os detalhes, cardápio e planejar sua reserva.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">DateES · Grande Vitória, ES · Dados via Google Places</footer>
+
+<script>
+const DIAS_NOMES = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const hojeIdx = new Date().getDay();
+
+const agora = new Date();
+const horaAgora = agora.getHours() * 60 + agora.getMinutes();
+
+function parseHoraMin(str) {
+  const m = str.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (!m) return null;
+  let h = parseInt(m[1]), min = parseInt(m[2]);
+  if (m[3] && m[3].toUpperCase() === 'PM' && h !== 12) h += 12;
+  if (m[3] && m[3].toUpperCase() === 'AM' && h === 12) h = 0;
+  return h * 60 + min;
+}
+
+function calcAberto(horas) {
+  const hoje = horas[hojeIdx];
+  if (!hoje || hoje.includes('Fechado')) return false;
+  const partes = hoje.split('|');
+  for (const parte of partes) {
+    const seg = parte.split('–');
+    if (seg.length < 2) continue;
+    const ini = parseHoraMin(seg[0]);
+    let fim = parseHoraMin(seg[1]);
+    if (ini === null || fim === null) continue;
+    if (fim < ini) fim += 24 * 60;
+    if (horaAgora >= ini && horaAgora <= fim) return true;
+  }
+  return false;
+}
+
+const rests = [
+  {
+    id: 1, name: 'Mahai Praia da Costa',
+    addr: 'Rua Henrique Moscoso, 90 – Praia da Costa, Vila Velha',
+    rating: 4.8, ratingCount: 4823, priceLevel: 3,
+    phone: '5527344147977',
+    tags: ['romantico','bar'],
+    tipo: 'Contemporâneo / Hambúrguer',
+    historia: 'Referência da Praia da Costa, o Mahai combina tecnologia (pedido por iPad) com gastronomia de alto nível. Ambiente descontraído mas sofisticado, frequentado por famílias e casais que buscam qualidade sem formalidade.',
+    clima: 'Moderno, iluminação quente, música ambiente — perfeito para um date descontraído.',
+    cartoes: ['Visa','Mastercard','Elo','Amex','PIX'],
+    horas: ['Dom: 11:00–23:00','Seg: 11:00–23:00','Ter: 11:00–23:00','Qua: 11:00–23:00','Qui: 11:00–23:00','Sex: 11:00–00:00','Sáb: 11:00–00:00'],
+    horasRaw: ['11:00–23:00','11:00–23:00','11:00–23:00','11:00–23:00','11:00–23:00','11:00–00:00','11:00–00:00'],
+    cardapio: [
+      { cat: 'Entradas', items: [{n:'Croquete da casa',d:'Recheio cremoso de carne assada',p:'R$ 39'},{n:'Bruschetta caprese',d:'Tomate, manjericão e mussarela de búfala',p:'R$ 34'}] },
+      { cat: 'Hambúrgueres', items: [{n:'American Smash',d:'Blend 180g, queijo americano, pickles e molho especial',p:'R$ 54'},{n:'Mahai Signature',d:'Blend 200g, bacon crocante, cheddar e cebola caramelizada',p:'R$ 62'}] },
+      { cat: 'Drinks', items: [{n:'Cheirini Especial',d:'Drink exclusivo da casa, leve e refrescante',p:'R$ 36'},{n:'Spritz Mahai',d:'Aperol, prosecco e laranja',p:'R$ 38'}] }
+    ],
+    reviews: ['Excelente serviço! O waiter Lucas foi muito atencioso e prestativo. Comida deliciosa e o Cheirini fez o melhor drink que já tomei!','Quando visitar Vitória, o Mahai é parada obrigatória. Tecnologia de ponta no serviço e a comida é excepcional.']
+  },
+  {
+    id: 2, name: 'Don Aguilar',
+    addr: 'R. Rio Branco, 08 – Praia da Costa, Vila Velha',
+    rating: 4.7, ratingCount: 1443, priceLevel: 3,
+    phone: '552730721649',
+    tags: ['carnes','romantico'],
+    tipo: 'Steakhouse Argentino',
+    historia: 'Casa argentina especializada em cortes nobres angus e vasta carta de vinhos. O ambiente rústico e sofisticado com adega à vista remete à tradição das parrillas de Buenos Aires.',
+    clima: 'Ambiente íntimo com luz baixa, vinhos expostos — ideal para um jantar romântico.',
+    cartoes: ['Visa','Mastercard','Elo','PIX'],
+    horas: ['Dom: 12:00–16:00','Seg: Fechado','Ter: 18:00–23:00','Qua: 11:30–15:30 | 18:00–23:00','Qui: 11:30–15:30 | 18:00–23:00','Sex: 11:30–23:00','Sáb: 12:00–23:00'],
+    horasRaw: ['12:00–16:00','Fechado','18:00–23:00','11:30–15:30','11:30–23:00','11:30–23:00','12:00–23:00'],
+    cardapio: [
+      { cat: 'Entradas', items: [{n:'Linguiça artesanal',d:'Acompanha chimichurri da casa',p:'R$ 48'},{n:'Provoleta',d:'Queijo provolone grelhado na brasa',p:'R$ 42'}] },
+      { cat: 'Carnes', items: [{n:'Ancho Angus',d:'Corte nobre 300g com acompanhamentos',p:'R$ 138'},{n:'Picanha argentina',d:'280g na brasa com molho chimichurri',p:'R$ 124'}] },
+      { cat: 'Vinhos', items: [{n:'Vranec 2020 Macedônia',d:'Encorpado e frutado',p:'R$ 120/garrafa'},{n:'Malbec da casa',d:'Argentina, suave e equilibrado',p:'R$ 98/garrafa'}] }
+    ],
+    reviews: ['Excelente restaurante com pessoal muito simpático. O bife angus argentino é incrível. A adega é outro grande motivo para passar uma ótima noite.','Ótimo churrasco e atmosfera. Boa seleção de vinhos. Recomendo muito.']
+  },
+  {
+    id: 3, name: 'Sartoni Vila Velha',
+    addr: 'R. Quinze de Novembro, 630 – Praia da Costa, Vila Velha',
+    rating: 4.9, ratingCount: 321, priceLevel: 2,
+    phone: '552735345329',
+    tags: ['carnes','bar','romantico'],
+    tipo: 'Hamburgeria & Steakhouse',
+    historia: 'Hamburgeria artesanal com ingredientes de qualidade caseira. Famosa pelo happy hour de segunda a sexta e pela promoção de hambúrguer às terças (R$20). Ambiente acolhedor e descontraído na Praia da Costa.',
+    clima: 'Descontraído e animado, ótimo para um date casual e econômico.',
+    cartoes: ['Visa','Mastercard','Elo','PIX','Amex'],
+    horas: ['Dom: 11:00–23:00','Seg: 11:00–23:00','Ter: 11:00–23:00 🍔 Hambúrguer R$20','Qua: 11:00–23:00 🍹 Drinks em dobro','Qui: 11:00–23:00','Sex: 11:00–00:00','Sáb: 11:00–00:00'],
+    horasRaw: ['11:00–23:00','11:00–23:00','11:00–23:00','11:00–23:00','11:00–23:00','11:00–00:00','11:00–00:00'],
+    cardapio: [
+      { cat: 'Hambúrgueres', items: [{n:'Sartoni Classic',d:'Blend 180g, alface, tomate, queijo e molho da casa',p:'R$ 42'},{n:'BBQ Bacon',d:'Blend 200g, bacon crocante, cheddar e molho barbecue',p:'R$ 49'}] },
+      { cat: 'Pratos', items: [{n:'Prato executivo',d:'Opção do dia com salada e bebida — disponível no almoço',p:'R$ 38'}] },
+      { cat: 'Drinks', items: [{n:'Drink da casa',d:'Variedade semanal com frutas frescas',p:'R$ 32'},{n:'Vinho do dia',d:'Seleção da semana',p:'R$ 48'}] }
+    ],
+    reviews: ['Comida excelente! As porções são generosas e os pratos muito bem elaborados. Toda sexta tem música ao vivo.','Atendimento 10/10, pessoas muito educadas e profissionais. Ingredientes de qualidade caseira.']
+  },
+  {
+    id: 4, name: 'Bontà Forno e Cucina',
+    addr: 'R. Antônio Ataíde, 218 – Centro de Vila Velha',
+    rating: 4.8, ratingCount: 1124, priceLevel: 2,
+    phone: '5527999467066',
+    tags: ['pizza','romantico'],
+    tipo: 'Pizzaria Napolitana',
+    historia: 'Pizzaria italiana autêntica com farinha tipo "00" importada e tomates italianos. O chef foi eleito o melhor pizzaiolo do Brasil. Localizada próxima ao Convento da Penha, tem ambiente aconchegante e forte apelo vegetariano/vegano.',
+    clima: 'Ambiente acolhedor e romântico, ótimo para quem quer uma noite italiana sofisticada.',
+    cartoes: ['Visa','Mastercard','Elo','PIX'],
+    horas: ['Dom: Fechado','Seg: Fechado','Ter: 16:30–23:00','Qua: 16:30–23:00','Qui: 16:30–23:00','Sex: 16:30–23:00','Sáb: 16:30–23:00'],
+    horasRaw: ['Fechado','Fechado','16:30–23:00','16:30–23:00','16:30–23:00','16:30–23:00','16:30–23:00'],
+    cardapio: [
+      { cat: 'Pizzas Clássicas', items: [{n:'Margherita',d:'Molho de tomate italiano, mussarela de búfala e manjericão',p:'R$ 68'},{n:'Quattro Formaggi',d:'Quatro queijos italianos importados',p:'R$ 78'}] },
+      { cat: 'Pizzas Veganas', items: [{n:'Vegan Garden',d:'Vegetais grelhados, azeite extra virgem e tomate confit',p:'R$ 65'}] },
+      { cat: 'Sobremesas', items: [{n:'Tiramisu',d:'Receita clássica italiana',p:'R$ 28'}] }
+    ],
+    reviews: ['Uma experiência napolitana de verdade! A pizza foi feita com farinha "00" e tomates italianos. O chef tem paixão genuína pela arte.','Não consigo recomendar com entusiasmo suficiente! Comida deliciosa, ambiente e serviço incríveis.']
+  },
+  {
+    id: 5, name: 'Tero Brasa e Vinho',
+    addr: 'R. Eugênio Netto, 326 – Praia do Canto, Vitória',
+    rating: 4.8, ratingCount: 2868, priceLevel: 3,
+    phone: '552731009660',
+    tags: ['carnes','romantico','brasileiro'],
+    tipo: 'Grelhados & Vinhos',
+    historia: 'Um dos mais tradicionais da Praia do Canto, o Tero combina brasa artesanal com uma curadoria cuidadosa de vinhos. Ambiente tranquilo e sofisticado, frequentado por apreciadores de boa carne e bons vinhos em Vitória.',
+    clima: 'Ambiente sereno e sofisticado — perfeito para uma conversa longa e um bom vinho.',
+    cartoes: ['Visa','Mastercard','Elo','Amex','PIX'],
+    horas: ['Dom: 11:30–16:30','Seg: 18:30–23:30','Ter: 11:30–23:30','Qua: 11:30–23:30','Qui: 11:30–23:30','Sex: 11:30–23:30','Sáb: 11:30–23:30'],
+    horasRaw: ['11:30–16:30','18:30–23:30','11:30–23:30','11:30–23:30','11:30–23:30','11:30–23:30','11:30–23:30'],
+    cardapio: [
+      { cat: 'Entradas', items: [{n:'Croquete de carne',d:'Recheio cremoso, bem temperado',p:'R$ 42'},{n:'Salada grande da casa',d:'Mix de folhas, castanhas e vinagrete',p:'R$ 36'}] },
+      { cat: 'Grelhados', items: [{n:'Ancho au poivre',d:'Corte nobre com crosta de pimenta e molho da casa',p:'R$ 148'},{n:'Fraldinha na brasa',d:'Fatiada, com acompanhamentos à escolha',p:'R$ 112'}] },
+      { cat: 'Vinhos', items: [{n:'Vinho tinto da casa (copo)',d:'Seleção mensal da carta',p:'R$ 28'},{n:'Vranec 2020 Macedônia',d:'Garrafa — encorpado, frutas vermelhas',p:'R$ 130'}] }
+    ],
+    reviews: ['Ótimo restaurante. Ambiente calmo e agradável. Para entrada pedimos croquetes de carne, muito saborosos.','Maravilhoso! Comida incrível e serviço excelente. O Cauã cuidou muito bem de nós!']
+  },
+  {
+    id: 6, name: 'Vilele – Gastrobar',
+    addr: 'R. Joaquim Lírio, 8 – Praia do Canto, Vitória',
+    rating: 4.8, ratingCount: 870, priceLevel: 2,
+    phone: '5527999057421',
+    tags: ['bar','brasileiro','romantico'],
+    tipo: 'Gastrobar',
+    historia: 'Um dos gastrobares mais badalados da Praia do Canto. Cozinha de alto nível com carta de drinks e vinhos cuidadosamente selecionados. Os bartenders Ryan e Geraldo são referência para coquetelaria de qualidade.',
+    clima: 'Animado mas sofisticado — ótimo para um date com drinks e petiscos finos.',
+    cartoes: ['Visa','Mastercard','Elo','PIX'],
+    horas: ['Dom: 12:00–16:00','Seg: 11:00–14:00','Ter: 11:00–23:00','Qua: 11:00–23:00','Qui: 11:00–23:00','Sex: 11:00–23:00','Sáb: 12:00–23:00'],
+    horasRaw: ['12:00–16:00','11:00–14:00','11:00–23:00','11:00–23:00','11:00–23:00','11:00–23:00','12:00–23:00'],
+    cardapio: [
+      { cat: 'Petiscos', items: [{n:'Tábua de frios',d:'Queijos e embutidos selecionados com geleias artesanais',p:'R$ 58'},{n:'Camarão ao alho',d:'Camarões salteados com manteiga e ervas',p:'R$ 72'}] },
+      { cat: 'Pratos', items: [{n:'Risoto do chef',d:'Preparação do dia, sempre surpreendente',p:'R$ 68'}] },
+      { cat: 'Drinks', items: [{n:'Clássicos da coquetelaria',d:'Negroni, Aperol Spritz, Mojito e outros',p:'R$ 36'},{n:'Drinks exclusivos da casa',d:'Criações de Ryan e Geraldo',p:'R$ 42'}] }
+    ],
+    reviews: ['Chegamos para uns drinks antes de um casamento e tivemos uma experiência incrível. Ryan e Geraldo garantiram que nunca ficássemos sem drinks!','Frequento sempre e nunca me decepcionei. Carta de vinhos versátil e ótima para harmonização.']
+  },
+  {
+    id: 7, name: 'A Oca – Restaurante, Adega & Bar',
+    addr: 'R. do Rosário, 114 – Centro, Vitória',
+    rating: 4.5, ratingCount: 1197, priceLevel: 2,
+    phone: '5527999213744',
+    tags: ['brasileiro','bar','romantico'],
+    tipo: 'Culinária Brasileira Contemporânea',
+    historia: 'Instalado numa casa histórica do Centro de Vitória, A Oca é um espaço cultural gastronômico. As paredes exibem arte local e o cardápio celebra ingredientes regionais do Espírito Santo com técnicas contemporâneas.',
+    clima: 'Intimista, artístico e cultural — ótimo para um date intelectual e diferente.',
+    cartoes: ['Visa','Mastercard','Elo','PIX'],
+    horas: ['Dom: 12:00–17:00','Seg: Fechado','Ter: 12:00–15:00','Qua: 12:00–15:00','Qui: 12:00–15:00','Sex: 12:00–23:00','Sáb: 12:00–23:00'],
+    horasRaw: ['12:00–17:00','Fechado','12:00–15:00','12:00–15:00','12:00–15:00','12:00–23:00','12:00–23:00'],
+    cardapio: [
+      { cat: 'Entradas', items: [{n:'Ceviche capixaba',d:'Peixe fresco com leite de coco e limão siciliano',p:'R$ 44'}] },
+      { cat: 'Pratos principais', items: [{n:'Moqueca capixaba',d:'Receita original com urucum, panela de barro',p:'R$ 88'},{n:'Peixe grelhado do dia',d:'Com purê de mandioca e vinagrete de camarão',p:'R$ 78'}] },
+      { cat: 'Drinks especiais', items: [{n:'Drink da casa',d:'Criação exclusiva com fruta regional',p:'R$ 34'}] }
+    ],
+    reviews: ['A vista humilde de fora leva a uma das mais fantásticas experiências do Centro de Vitória. Arte em cada espaço, pratos excepcionalmente preparados.','Descontraído. Ótima culinária local e diversa. Casa charmosa com arte interessante por todos os lados.']
+  },
+  {
+    id: 8, name: 'Grappino',
+    addr: 'R. Gama Rosa, 128 – Centro, Vitória',
+    rating: 4.7, ratingCount: 911, priceLevel: 2,
+    phone: null,
+    tags: ['bar','romantico'],
+    tipo: 'Pub & Cervejas Artesanais',
+    historia: 'Um pub-jóia escondido no Centro de Vitória, com ambiente de bar rock e cervejas artesanais próprias. Atmosfera descontraída e perfeita para um date noturno diferente e autêntico.',
+    clima: 'Charmoso e musical — para quem quer fugir do óbvio e curtir música e cerveja boa.',
+    cartoes: ['Visa','Mastercard','Elo','PIX'],
+    horas: ['Dom: Fechado','Seg: 18:00–23:00','Ter: 18:00–23:00','Qua: 18:00–23:00','Qui: 18:00–00:00','Sex: 18:00–00:00','Sáb: 18:00–00:00'],
+    horasRaw: ['Fechado','18:00–23:00','18:00–23:00','18:00–23:00','18:00–00:00','18:00–00:00','18:00–00:00'],
+    cardapio: [
+      { cat: 'Cervejas artesanais', items: [{n:'Pale Ale da casa',d:'Lúpulo floral, levemente amarga',p:'R$ 22'},{n:'Stout Grappino',d:'Notas de café e chocolate amargo',p:'R$ 24'}] },
+      { cat: 'Petiscos', items: [{n:'Pão de alho artesanal',d:'Com manteiga de ervas e queijo',p:'R$ 28'},{n:'Tábua mista',d:'Queijo, calabresa, salaminho e acompanhamentos',p:'R$ 52'}] }
+    ],
+    reviews: ['Grande jóia escondida em Vitória. Clima de pub rock. Aquela vibe de date noturno diferente. Recomendo muito as cervejas artesanais da casa!','Lugar muito bacana, ótima comida e ambiente único!']
+  }
+];
+
+// Calcular status aberto dinamicamente
+rests.forEach(r => { r.aberto = calcAberto(r.horasRaw); });
+
+let filtroAtual = 'todos';
+let buscaAtual = '';
+let selectedId = null;
+let tabAtual = 'info';
+
+function filterRests() {
+  buscaAtual = document.getElementById('searchInput').value.toLowerCase();
+  renderList();
+}
+
+function setFilter(el, f) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filtroAtual = f;
+  renderList();
+}
+
+function renderList() {
+  const col = document.getElementById('listCol');
+  let lista = rests.filter(r => {
+    if (buscaAtual && !r.name.toLowerCase().includes(buscaAtual) && !r.tipo.toLowerCase().includes(buscaAtual)) return false;
+    if (filtroAtual === 'todos') return true;
+    if (filtroAtual === 'aberto') return r.aberto;
+    return r.tags.includes(filtroAtual);
+  });
+  if (lista.length === 0) {
+    col.innerHTML = '<div class="no-results"><i class="ti ti-search-off"></i>Nenhum restaurante encontrado</div>';
+    return;
+  }
+  const preco = (n) => ['','$','$$','$$$','$$$$'][n] || '';
+  col.innerHTML = lista.map(r => `
+    <div class="rest-card ${selectedId === r.id ? 'selected' : ''}" onclick="selectRest(${r.id})" role="button" tabindex="0">
+      <div class="rest-name">${r.name}</div>
+      <div class="rest-meta">
+        <span class="stars">${'★'.repeat(Math.round(r.rating))}</span>
+        <span>${r.rating} (${r.ratingCount.toLocaleString('pt-BR')})</span>
+        <span class="badge ${r.aberto ? 'open' : 'closed'}">${r.aberto ? 'Aberto' : 'Fechado'}</span>
+        ${r.priceLevel ? `<span class="badge price">${preco(r.priceLevel)}</span>` : ''}
+      </div>
+      <div class="rest-tipo">${r.tipo}</div>
+    </div>
+  `).join('');
+}
+
+function selectRest(id) {
+  selectedId = id;
+  tabAtual = 'info';
+  renderList();
+  renderDetail();
+}
+
+function setTab(t) {
+  tabAtual = t;
+  renderDetail();
+}
+
+function renderDetail() {
+  const r = rests.find(x => x.id === selectedId);
+  if (!r) return;
+  const col = document.getElementById('detailCol');
+  const preco = ['','$','$$','$$$','$$$$'][r.priceLevel] || '';
+
+  col.innerHTML = `
+    <div class="detail-header">
+      <h2>${r.name}</h2>
+      <div class="detail-addr"><i class="ti ti-map-pin" aria-hidden="true"></i>${r.addr}</div>
+      <div class="rating-row">
+        <span class="rating-big">★ ${r.rating}</span>
+        <span class="rating-count">${r.ratingCount.toLocaleString('pt-BR')} avaliações</span>
+        <span class="badge ${r.aberto ? 'open' : 'closed'}">${r.aberto ? 'Aberto agora' : 'Fechado agora'}</span>
+        ${preco ? `<span class="badge price">${preco}</span>` : ''}
+      </div>
+    </div>
+    <div class="detail-tabs">
+      <div class="tab ${tabAtual==='info'?'active':''}" onclick="setTab('info')"><i class="ti ti-info-circle" aria-hidden="true"></i> Sobre</div>
+      <div class="tab ${tabAtual==='horas'?'active':''}" onclick="setTab('horas')"><i class="ti ti-clock" aria-hidden="true"></i> Horários</div>
+      <div class="tab ${tabAtual==='cardapio'?'active':''}" onclick="setTab('cardapio')"><i class="ti ti-notebook" aria-hidden="true"></i> Cardápio</div>
+      <div class="tab ${tabAtual==='reserva'?'active':''}" onclick="setTab('reserva')"><i class="ti ti-calendar" aria-hidden="true"></i> Reservar</div>
+    </div>
+    <div class="detail-body">${renderTab(r)}</div>
+  `;
+}
+
+function renderTab(r) {
+  if (tabAtual === 'info') return `
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-label">Tipo de culinária</div>
+        <div class="info-val">${r.tipo}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Telefone / WhatsApp</div>
+        <div class="info-val">${r.phone ? `<a href="tel:+${r.phone}" style="color:var(--coral);text-decoration:none">+${r.phone.slice(0,2)} (${r.phone.slice(2,4)}) ${r.phone.slice(4,9)}-${r.phone.slice(9)}</a>` : 'Não informado'}</div>
+      </div>
+    </div>
+    <div class="info-item" style="margin-bottom:12px">
+      <div class="info-label">Clima & Ambiente</div>
+      <div class="info-val normal">${r.clima}</div>
+    </div>
+    <div class="info-item" style="margin-bottom:12px">
+      <div class="info-label">História do restaurante</div>
+      <div class="info-val normal">${r.historia}</div>
+    </div>
+    <div class="section-label">Formas de pagamento aceitas</div>
+    <div class="cards-grid">
+      ${r.cartoes.map(c => `<div class="card-flag"><i class="ti ti-credit-card" aria-hidden="true"></i>${c}</div>`).join('')}
+    </div>
+    <div class="section-label" style="margin-top:18px">Avaliações reais dos clientes</div>
+    <ul class="reviews-list">
+      ${r.reviews.map(rv => `<li class="review-item"><div class="review-text">"${rv}"</div></li>`).join('')}
+    </ul>
+  `;
+
+  if (tabAtual === 'horas') return `
+    <ul class="hours-list">
+      ${r.horas.map((h, i) => {
+        const partes = h.split(': ');
+        const dia = partes[0];
+        const horario = partes.slice(1).join(': ');
+        return `<li class="${i === hojeIdx ? 'today' : ''}">
+          <span class="hours-dia">${dia}${i === hojeIdx ? ' ← hoje' : ''}</span>
+          <span class="hours-horario">${horario}</span>
+        </li>`;
+      }).join('')}
+    </ul>
+  `;
+
+  if (tabAtual === 'cardapio') return r.cardapio.map(sec => `
+    <div class="menu-section-title">${sec.cat}</div>
+    ${sec.items.map(item => `
+      <div class="menu-item">
+        <div>
+          <div class="menu-item-name">${item.n}</div>
+          <div class="menu-item-desc">${item.d}</div>
+        </div>
+        <div class="menu-price">${item.p}</div>
+      </div>
+    `).join('')}
+  `).join('');
+
+  if (tabAtual === 'reserva') return `
+    <div class="reserve-box">
+      <h3><i class="ti ti-calendar-event" aria-hidden="true"></i> Planejar meu date em ${r.name}</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="resData">Data do encontro</label>
+          <input type="date" id="resData" min="${new Date().toISOString().split('T')[0]}">
+        </div>
+        <div class="form-group">
+          <label for="resHora">Horário preferido</label>
+          <input type="time" id="resHora" value="20:00">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="resPessoas">Número de pessoas</label>
+          <select id="resPessoas">
+            <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="resOcasiao">Ocasião especial?</label>
+          <select id="resOcasiao">
+            <option>Primeiro date</option>
+            <option>Aniversário</option>
+            <option>Jantar romântico</option>
+            <option>Encontro casual</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group form-group-full">
+        <label for="resObs">Pedido especial (opcional)</label>
+        <input type="text" id="resObs" placeholder="Ex: mesa com vista, intolerância a glúten...">
+      </div>
+      <button class="btn-reserve" onclick="confirmarReserva()">
+        <i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Confirmar reserva via WhatsApp
+      </button>
+      <div class="confirm-msg" id="confirmMsg">
+        <i class="ti ti-circle-check"></i>
+        Mensagem enviada! O restaurante entrará em contato para confirmar sua reserva.
+      </div>
+    </div>
+  `;
+}
+
+function confirmarReserva() {
+  const r = rests.find(x => x.id === selectedId);
+  const data = document.getElementById('resData').value;
+  const hora = document.getElementById('resHora').value;
+  const pessoas = document.getElementById('resPessoas').value;
+  const ocasiao = document.getElementById('resOcasiao').value;
+  const obs = document.getElementById('resObs').value;
+
+  if (!data) { alert('Por favor, selecione uma data para a reserva.'); return; }
+
+  const dataFormatada = new Date(data + 'T12:00:00').toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+  const msg = encodeURIComponent(
+    `Olá! Gostaria de reservar uma mesa no *${r.name}*.\n\n` +
+    `📅 Data: ${dataFormatada}\n` +
+    `🕐 Horário: ${hora}\n` +
+    `👥 Pessoas: ${pessoas}\n` +
+    `🎉 Ocasião: ${ocasiao}` +
+    (obs ? `\n📝 Pedido especial: ${obs}` : '') +
+    `\n\n_Reserva feita pelo app DateES._`
+  );
+
+  if (r.phone) {
+    window.open(`https://wa.me/${r.phone}?text=${msg}`, '_blank');
+  } else {
+    alert('Este restaurante não tem número de WhatsApp cadastrado. Por favor, entre em contato por telefone.');
+  }
+  document.getElementById('confirmMsg').style.display = 'block';
+}
+
+renderList();
+</script>
+</body>
+</html>
